@@ -783,7 +783,7 @@
 
     document.body.appendChild(gForm);
     gForm.submit();
-    document.body.removeChild(gForm);
+    setTimeout(() => { document.body.removeChild(gForm); }, 2000);
 
     // 실제 운영 시 이 부분에 이메일 자동 발송 / 구글시트 기록 연동
     document.getElementById('sampleForm').style.display = 'none';
