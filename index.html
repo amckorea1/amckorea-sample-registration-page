@@ -755,37 +755,26 @@
       form.querySelector('input[name="addressDetail"]').value
     ].filter(Boolean).join(' ');
 
-    // 구글폼으로 데이터 조용히 전송 (화면 이동 없음)
-    const gFormUrl = 'https://docs.google.com/forms/d/e/1FAIpQLScznX7n9tkt-9Vs5Dk6W6onPpgTR5574J8OOcRhuLq8Jwwjjw/formResponse';
-    const gForm = document.createElement('form');
-    gForm.action = gFormUrl;
-    gForm.method = 'POST';
-    gForm.target = 'hidden_iframe';
-
-    const fields = {
-      'entry.1968300131': selectedCategory,
-      'entry.1991985443': form.querySelector('input[name="name"]').value,
-      'entry.1820415115': form.querySelector('input[name="phone"]').value,
-      'entry.1494545980': form.querySelector('input[name="email"]').value,
-      'entry.1144832968': form.querySelector('input[name="company"]').value,
-      'entry.141270179': fullAddress,
-      'entry.1344674990': form.querySelector('input[name="quantity"]').value,
-      'entry.128496771': form.querySelector('textarea[name="details"]').value
-    };
-
-    Object.entries(fields).forEach(([key, value]) => {
-      const input = document.createElement('input');
-      input.type = 'hidden';
-      input.name = key;
-      input.value = value;
-      gForm.appendChild(input);
+    // 구글시트(Apps Script 웹앱)로 데이터 전송 (화면 이동 없음)
+    const scriptUrl = 'https://script.google.com/macros/s/AKfycbwz-89_d8S070An9U9jseql8GiwFx1xO-Oe4Xl0MBmiiY54yRPyoKq1TfWAk877TiFe/exec';
+    const payload = new URLSearchParams({
+      category: selectedCategory,
+      name: form.querySelector('input[name="name"]').value,
+      phone: form.querySelector('input[name="phone"]').value,
+      email: form.querySelector('input[name="email"]').value,
+      company: form.querySelector('input[name="company"]').value,
+      address: fullAddress,
+      quantity: form.querySelector('input[name="quantity"]').value,
+      details: form.querySelector('textarea[name="details"]').value
     });
 
-    document.body.appendChild(gForm);
-    gForm.submit();
-    setTimeout(() => { document.body.removeChild(gForm); }, 2000);
+    fetch(scriptUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      body: payload
+    }).catch(err => console.error('전송 실패:', err));
 
-    // 실제 운영 시 이 부분에 이메일 자동 발송 / 구글시트 기록 연동
+    // 실제 운영 시 이 부분에 이메일 자동 발송 연동 추가 가능
     document.getElementById('sampleForm').style.display = 'none';
     document.getElementById('successBox').classList.add('show');
     document.getElementById('successBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
